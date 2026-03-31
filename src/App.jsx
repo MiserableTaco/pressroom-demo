@@ -61,7 +61,6 @@ export default function App() {
       '发布': 'bg-green-100 text-green-700',
       '完成': 'bg-green-100 text-green-700',
       '分配': 'bg-purple-100 text-purple-700',
-      '草稿': 'bg-amber-100 text-amber-700',
       '新增': 'bg-blue-100 text-blue-700',
       '逾期': 'bg-red-100 text-red-700',
       '审核': 'bg-red-100 text-red-700',
@@ -69,15 +68,7 @@ export default function App() {
     return map[type] || 'bg-neutral-100 text-neutral-700'
   }
 
-  function statusBadge(status) {
-    const map = {
-      '已发布': 'bg-green-100 text-green-700',
-      '草稿': 'bg-amber-100 text-amber-700',
-      '撰写中': 'bg-purple-100 text-purple-700',
-      '审核中': 'bg-red-100 text-red-700',
-    }
-    return map[status] || 'bg-neutral-100 text-neutral-700'
-  }
+
 
   function daysBetween(a, b) {
     return Math.round((new Date(b) - new Date(a)) / 86400000)
@@ -105,7 +96,7 @@ export default function App() {
     const activeMembers = members.filter(m => !m.archived)
     const totalMembers = activeMembers.length
     const editorsCount = activeMembers.filter(m => m.role === '编辑').length
-    const thisMonthArticles = articles.filter(a => a.status === '已发布')
+    const thisMonthArticles = articles
     const ratedArticles = thisMonthArticles.filter(a => a.rating !== null)
     const avgRating = ratedArticles.length > 0 ? (ratedArticles.reduce((s, a) => s + a.rating, 0) / ratedArticles.length).toFixed(1) : '-'
     const pendingTasks = tasks.filter(t => t.status === 'todo' || t.status === 'inProgress').length
@@ -158,7 +149,7 @@ export default function App() {
               <tbody>
                 {sections.map(sec => {
                   const secMembers = activeMembers.filter(m => m.section === sec)
-                  const secArticles = articles.filter(a => a.section === sec && a.status === '已发布')
+                  const secArticles = articles.filter(a => a.section === sec)
                   const secRated = secArticles.filter(a => a.rating !== null)
                   const secAvg = secRated.length > 0 ? (secRated.reduce((s, a) => s + a.rating, 0) / secRated.length).toFixed(1) : '-'
                   const secOverdue = tasks.filter(t => t.section === sec && (t.status === 'todo' || t.status === 'inProgress') && t.dueDate < todayStr()).length
@@ -184,7 +175,7 @@ export default function App() {
                 <div key={ev.id} className="px-5 py-2.5 border-b border-neutral-50 text-sm">
                   <div className="flex items-start gap-2">
                     <span className={`px-1.5 py-0.5 rounded text-xs whitespace-nowrap ${badgeStyle(ev.type)}`}>{ev.type}</span>
-                    <span className="text-neutral-700 flex-1">
+                    <span className="text-neutral-700 flex-1 break-words min-w-0">
                       {ev.description}
                       {ev.rating !== null && <span className="ml-1 text-amber-500">{'★'.repeat(ev.rating)}</span>}
                     </span>
@@ -234,7 +225,7 @@ export default function App() {
     const displayed = peopleExpanded ? withStats : withStats.slice(0, 5)
 
     // Section summary
-    const sectionArticles = articles.filter(a => a.section === peopleSection && a.status === '已发布')
+    const sectionArticles = articles.filter(a => a.section === peopleSection)
     const sectionRated = sectionArticles.filter(a => a.rating !== null)
     const sectionAvg = sectionRated.length > 0 ? (sectionRated.reduce((s, a) => s + a.rating, 0) / sectionRated.length).toFixed(1) : '-'
     const sectionTasks = tasks.filter(t => t.section === peopleSection && t.status !== 'archived')
@@ -407,7 +398,6 @@ export default function App() {
         section: extractedPreview.section,
         topics: extractedPreview.topics,
         date: extractedPreview.date,
-        status: '已发布',
         rating: null,
         url: extractedPreview.url,
       }, ...articles])
@@ -425,7 +415,6 @@ export default function App() {
         section: manualForm.section,
         topics: manualForm.topics ? manualForm.topics.split('，').map(t => t.trim()).filter(Boolean) : [],
         date: manualForm.date || todayStr(),
-        status: '已发布',
         rating: null,
         url: '',
       }, ...articles])
@@ -437,7 +426,6 @@ export default function App() {
       setArticles(articles.map(a => a.id === articleId ? { ...a, rating } : a))
     }
 
-    // Filter articles
     let filtered = [...articles]
     if (articleSectionFilter !== '全部') filtered = filtered.filter(a => a.section === articleSectionFilter)
     if (articleRatingFilter !== '全部') {
@@ -501,6 +489,10 @@ export default function App() {
             <option>全部</option>
             {sections.map(s => <option key={s}>{s}</option>)}
           </select>
+        </div>
+
+        {/* Filter bar continued */}
+        <div className="flex items-center gap-3">
           <select value={articleRatingFilter} onChange={e => { setArticleRatingFilter(e.target.value); setArticlePage(1) }} className="border border-neutral-300 rounded px-3 py-1.5 text-sm bg-white">
             <option value="全部">全部评分</option>
             {[5,4,3,2,1].map(r => <option key={r} value={r}>{r}星</option>)}
@@ -515,7 +507,6 @@ export default function App() {
             <div key={article.id} className="bg-white rounded-lg border border-neutral-200 p-5">
               <div className="flex justify-between items-start">
                 <div className="font-medium">{article.title}</div>
-                {/* Star rating */}
                 <div className="flex gap-0.5 ml-4 shrink-0">
                   {[1,2,3,4,5].map(star => (
                     <button key={star} onClick={() => handleRate(article.id, star)} className="text-lg leading-none">
@@ -531,7 +522,6 @@ export default function App() {
                 {article.topics.map(t => <span key={t} className="bg-neutral-100 text-neutral-600 px-1.5 py-0.5 rounded text-xs">{t}</span>)}
                 <span>·</span>
                 <span>{article.date}</span>
-                <span className={`px-1.5 py-0.5 rounded text-xs ${statusBadge(article.status)}`}>{article.status}</span>
                 {article.url && (
                   <a href={article.url} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs truncate max-w-60">{article.url}</a>
                 )}
@@ -541,7 +531,7 @@ export default function App() {
         </div>
 
         {displayed.length < filtered.length && (
-          <button onClick={() => setArticlePage(articlePage + 1)} className="w-full py-3 text-sm text-neutral-500 hover:text-neutral-700 bg-white rounded-lg border border-neutral-200">
+          <button onClick={() => setArticlePage(articlePage + 1)} className="w-full py-3 text-sm text-neutral-500 hover:text-neutral-700 bg-white rounded-lg border border-neutral-200 mt-3">
             加载更多...
           </button>
         )}
@@ -595,11 +585,7 @@ export default function App() {
       const task = tasks.find(t => t.id === draggedTaskId)
       if (!task) return
 
-      // Only allow forward moves
-      const order = ['todo', 'inProgress', 'done']
-      const fromIdx = order.indexOf(task.status)
-      const toIdx = order.indexOf(targetStatus)
-      if (toIdx <= fromIdx) { setDraggedTaskId(null); return }
+      if (task.status === targetStatus) { setDraggedTaskId(null); return }
 
       setTasks(tasks.map(t => {
         if (t.id !== draggedTaskId) return t
@@ -645,9 +631,9 @@ export default function App() {
             {columnTasks.map(task => (
               <div
                 key={task.id}
-                draggable={statusKey !== 'done'}
+                draggable
                 onDragStart={e => handleDragStart(e, task.id)}
-                className={`bg-white rounded-lg border border-neutral-200 p-3 text-sm ${statusKey === 'done' ? 'opacity-60' : 'cursor-grab active:cursor-grabbing'} ${draggedTaskId === task.id ? 'opacity-40' : ''}`}
+                className={`bg-white rounded-lg border border-neutral-200 p-3 text-sm cursor-grab active:cursor-grabbing ${statusKey === 'done' ? 'opacity-60' : ''} ${draggedTaskId === task.id ? 'opacity-40' : ''}`}
               >
                 <div className="font-medium">{task.title}</div>
                 <div className="flex items-center justify-between mt-1.5">

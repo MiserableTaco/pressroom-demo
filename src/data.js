@@ -49,21 +49,18 @@ export const initialMembers = [
 ];
 
 export const initialArticles = [
-  { id: 'a01', title: '2026财政预算案重点解读', authors: ['m07', 'm10'], section: '时政组', topics: ['预算', '政策'], date: daysAgo(1), status: '已发布', rating: 4, url: 'https://example.com/budget-2026' },
-  { id: 'a02', title: '李显龙接受专访谈区域合作', authors: ['m08'], section: '时政组', topics: ['政治', '外交'], date: daysAgo(3), status: '已发布', rating: 5, url: 'https://example.com/pm-interview' },
-  { id: 'a03', title: '国会通过组屋政策修正案', authors: ['m09'], section: '时政组', topics: ['住房'], date: daysAgo(5), status: '已发布', rating: 3, url: 'https://example.com/hdb-amendment' },
-  { id: 'a04', title: '新元兑美元走势分析', authors: ['m12'], section: '财经组', topics: ['汇率', '金融'], date: daysAgo(1), status: '已发布', rating: 4, url: 'https://example.com/sgd-usd' },
-  { id: 'a05', title: '本地银行首季业绩超预期', authors: ['m13', 'm14'], section: '财经组', topics: ['银行', '业绩'], date: daysAgo(2), status: '已发布', rating: 5, url: 'https://example.com/bank-q1' },
-  { id: 'a06', title: '中小企业数字转型补贴详解', authors: ['m15'], section: '财经组', topics: ['中小企业'], date: daysAgo(6), status: '草稿', rating: null, url: '' },
-  { id: 'a07', title: '小贩文化申遗周年回顾', authors: ['m17'], section: '生活组', topics: ['文化', '美食'], date: daysAgo(1), status: '已发布', rating: 5, url: 'https://example.com/hawker' },
-  { id: 'a08', title: '本地咖啡文化新趋势', authors: ['m18', 'm19'], section: '生活组', topics: ['美食'], date: daysAgo(3), status: '已发布', rating: 4, url: 'https://example.com/coffee' },
-  { id: 'a09', title: '年轻人心理健康服务调查', authors: ['m20'], section: '生活组', topics: ['健康', '青年'], date: daysAgo(7), status: '撰写中', rating: null, url: '' },
-  { id: 'a10', title: '东盟峰会成果与展望', authors: ['m22'], section: '亚洲组', topics: ['东盟', '外交'], date: daysAgo(2), status: '已发布', rating: 4, url: 'https://example.com/asean' },
-  { id: 'a11', title: '中国两会重点政策解读', authors: ['m23', 'm24'], section: '亚洲组', topics: ['中国', '政策'], date: daysAgo(4), status: '已发布', rating: 3, url: 'https://example.com/china-npc' },
-  { id: 'a12', title: '台海局势最新分析', authors: ['m25'], section: '亚洲组', topics: ['台海'], date: daysAgo(8), status: '审核中', rating: null, url: '' },
-  { id: 'a13', title: '新加坡智慧国2.0最新进展', authors: ['m27'], section: '科技组', topics: ['智慧国'], date: daysAgo(1), status: '已发布', rating: 4, url: 'https://example.com/smart-nation' },
-  { id: 'a14', title: '本地AI初创融资热潮', authors: ['m28', 'm29'], section: '科技组', topics: ['AI', '创投'], date: daysAgo(3), status: '已发布', rating: 5, url: 'https://example.com/ai-startups' },
-  { id: 'a15', title: '网络安全威胁年度报告', authors: ['m30'], section: '科技组', topics: ['网络安全'], date: daysAgo(9), status: '已发布', rating: 3, url: 'https://example.com/cybersecurity' },
+  { id: 'a01', title: '2026财政预算案重点解读', authors: ['m07', 'm10'], section: '时政组', topics: ['预算', '政策'], date: daysAgo(1), rating: 4, url: 'https://example.com/budget-2026' },
+  { id: 'a02', title: '李显龙接受专访谈区域合作', authors: ['m08'], section: '时政组', topics: ['政治', '外交'], date: daysAgo(3), rating: 5, url: 'https://example.com/pm-interview' },
+  { id: 'a03', title: '国会通过组屋政策修正案', authors: ['m09'], section: '时政组', topics: ['住房'], date: daysAgo(5), rating: 3, url: 'https://example.com/hdb-amendment' },
+  { id: 'a04', title: '新元兑美元走势分析', authors: ['m12'], section: '财经组', topics: ['汇率', '金融'], date: daysAgo(1), rating: 4, url: 'https://example.com/sgd-usd' },
+  { id: 'a05', title: '本地银行首季业绩超预期', authors: ['m13', 'm14'], section: '财经组', topics: ['银行', '业绩'], date: daysAgo(2), rating: 5, url: 'https://example.com/bank-q1' },
+  { id: 'a06', title: '小贩文化申遗周年回顾', authors: ['m17'], section: '生活组', topics: ['文化', '美食'], date: daysAgo(1), rating: 5, url: 'https://example.com/hawker' },
+  { id: 'a07', title: '本地咖啡文化新趋势', authors: ['m18', 'm19'], section: '生活组', topics: ['美食'], date: daysAgo(3), rating: 4, url: 'https://example.com/coffee' },
+  { id: 'a08', title: '东盟峰会成果与展望', authors: ['m22'], section: '亚洲组', topics: ['东盟', '外交'], date: daysAgo(2), rating: 4, url: 'https://example.com/asean' },
+  { id: 'a09', title: '中国两会重点政策解读', authors: ['m23', 'm24'], section: '亚洲组', topics: ['中国', '政策'], date: daysAgo(4), rating: 3, url: 'https://example.com/china-npc' },
+  { id: 'a10', title: '新加坡智慧国2.0最新进展', authors: ['m27'], section: '科技组', topics: ['智慧国'], date: daysAgo(1), rating: 4, url: 'https://example.com/smart-nation' },
+  { id: 'a11', title: '本地AI初创融资热潮', authors: ['m28', 'm29'], section: '科技组', topics: ['AI', '创投'], date: daysAgo(3), rating: 5, url: 'https://example.com/ai-startups' },
+  { id: 'a12', title: '网络安全威胁年度报告', authors: ['m30'], section: '科技组', topics: ['网络安全'], date: daysAgo(9), rating: 3, url: 'https://example.com/cybersecurity' },
 ];
 
 export const initialTasks = [
@@ -91,10 +88,8 @@ export const activityFeed = [
   { id: 'ev04', type: '分配', description: '林国华分配「采访交通部长」给陈嘉慧', rating: null, timestamp: hoursAgo(6) },
   { id: 'ev05', type: '完成', description: '黄嘉琳完成了「完成银行业绩报道」', rating: null, timestamp: hoursAgo(8) },
   { id: 'ev06', type: '发布', description: '吴志强发布了《东盟峰会成果与展望》', rating: 4, timestamp: hoursAgo(10) },
-  { id: 'ev07', type: '草稿', description: '张伟杰保存了《中小企业数字转型补贴详解》', rating: null, timestamp: hoursAgo(14) },
-  { id: 'ev08', type: '新增', description: '黄嘉慧加入了科技组', rating: null, timestamp: hoursAgo(18) },
-  { id: 'ev09', type: '逾期', description: '「采访组屋政策受影响居民」已逾期', rating: null, timestamp: hoursAgo(24) },
-  { id: 'ev10', type: '审核', description: '《台海局势最新分析》提交审核', rating: null, timestamp: hoursAgo(30) },
+  { id: 'ev07', type: '新增', description: '黄嘉慧加入了科技组', rating: null, timestamp: hoursAgo(18) },
+  { id: 'ev08', type: '逾期', description: '「采访组屋政策受影响居民」已逾期', rating: null, timestamp: hoursAgo(24) },
 ];
 
 export const fakeExtractions = [
