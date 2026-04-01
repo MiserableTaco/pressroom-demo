@@ -1,13 +1,58 @@
-export const sections = ['时政组', '财经组', '生活组', '亚洲组', '科技组'];
+export type Member = {
+  id: string
+  name: string
+  role: '管理员' | '编辑' | '记者'
+  section: string
+  joinDate: string
+  archived: boolean
+}
 
-function daysAgo(n) { return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10); }
-function futureDays(n) { return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10); }
-function hoursAgo(h) {
+export type Article = {
+  id: string
+  title: string
+  authors: string[]
+  section: string
+  topics: string[]
+  date: string
+  rating: number | null
+  url: string
+}
+
+export type Task = {
+  id: string
+  title: string
+  assigneeId: string
+  section: string
+  status: 'todo' | 'inProgress' | 'done' | 'archived'
+  dueDate: string
+  completedDate: string | null
+}
+
+export type ActivityEvent = {
+  id: string
+  type: string
+  description: string
+  rating: number | null
+  timestamp: string
+}
+
+export type FakeExtraction = {
+  title: string
+  author: string
+  section: string
+  topics: string[]
+}
+
+export const sections: string[] = ['时政组', '财经组', '生活组', '亚洲组', '科技组'];
+
+function daysAgo(n: number): string { return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10); }
+function futureDays(n: number): string { return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10); }
+function hoursAgo(h: number): string {
   const d = new Date(Date.now() - h * 3600000);
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
 }
 
-export const initialMembers = [
+export const initialMembers: Member[] = [
   // 管理员 (1)
   { id: 'm01', name: '陈志强', role: '管理员', section: '时政组', joinDate: '2015-03-10', archived: false },
   // 编辑 (5, one per section)
@@ -48,7 +93,7 @@ export const initialMembers = [
   { id: 'm31', name: '黄嘉慧', role: '记者', section: '科技组', joinDate: '2023-10-10', archived: false },
 ];
 
-export const initialArticles = [
+export const initialArticles: Article[] = [
   { id: 'a01', title: '2026财政预算案重点解读', authors: ['m07', 'm10'], section: '时政组', topics: ['预算', '政策'], date: daysAgo(1), rating: 4, url: 'https://example.com/budget-2026' },
   { id: 'a02', title: '李显龙接受专访谈区域合作', authors: ['m08'], section: '时政组', topics: ['政治', '外交'], date: daysAgo(3), rating: 5, url: 'https://example.com/pm-interview' },
   { id: 'a03', title: '国会通过组屋政策修正案', authors: ['m09'], section: '时政组', topics: ['住房'], date: daysAgo(5), rating: 3, url: 'https://example.com/hdb-amendment' },
@@ -63,7 +108,7 @@ export const initialArticles = [
   { id: 'a12', title: '网络安全威胁年度报告', authors: ['m30'], section: '科技组', topics: ['网络安全'], date: daysAgo(9), rating: 3, url: 'https://example.com/cybersecurity' },
 ];
 
-export const initialTasks = [
+export const initialTasks: Task[] = [
   // 待办 (3)
   { id: 't01', title: '采访交通部长谈地铁扩建', assigneeId: 'm07', section: '时政组', status: 'todo', dueDate: futureDays(3), completedDate: null },
   { id: 't02', title: '撰写预算案后续影响分析', assigneeId: 'm12', section: '财经组', status: 'todo', dueDate: futureDays(1), completedDate: null },
@@ -81,7 +126,7 @@ export const initialTasks = [
   { id: 't11', title: '整理印尼新首都资料', assigneeId: 'm25', section: '亚洲组', status: 'archived', dueDate: daysAgo(9), completedDate: daysAgo(8) },
 ];
 
-export const activityFeed = [
+export const activityFeed: ActivityEvent[] = [
   { id: 'ev01', type: '发布', description: '陈嘉慧发布了《2026财政预算案重点解读》', rating: 4, timestamp: hoursAgo(2) },
   { id: 'ev02', type: '发布', description: '陈美华发布了《新元兑美元走势分析》', rating: 4, timestamp: hoursAgo(4) },
   { id: 'ev03', type: '发布', description: '郭慧敏发布了《小贩文化申遗周年回顾》', rating: 5, timestamp: hoursAgo(5) },
@@ -92,7 +137,7 @@ export const activityFeed = [
   { id: 'ev08', type: '逾期', description: '「采访组屋政策受影响居民」已逾期', rating: null, timestamp: hoursAgo(24) },
 ];
 
-export const fakeExtractions = [
+export const fakeExtractions: FakeExtraction[] = [
   { title: '东南亚经济展望：2026年增长预测', author: 'm15', section: '财经组', topics: ['经济', '东南亚'] },
   { title: '新加坡公共交通满意度调查', author: 'm07', section: '时政组', topics: ['交通', '民调'] },
   { title: '本地素食餐饮市场快速扩张', author: 'm19', section: '生活组', topics: ['美食', '健康'] },
