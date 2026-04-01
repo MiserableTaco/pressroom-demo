@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, Plus, Star, ChevronDown, ChevronUp, X, FileText, Clock, AlertCircle, Archive, GripVertical } from 'lucide-react'
+import { Search, Plus, Star, ChevronDown, ChevronUp, X, Archive } from 'lucide-react'
 import { sections, initialMembers, initialArticles, initialTasks, activityFeed, fakeExtractions } from './data.js'
 
 // ═══════════════════════════════════════════
@@ -41,6 +41,8 @@ export default function App() {
   const [dragOverCol, setDragOverCol] = useState(null)
   const [showNewTask, setShowNewTask] = useState(false)
   const [newTask, setNewTask] = useState({ title: '', assigneeId: '', dueDate: '' })
+  const [assigneeSearch, setAssigneeSearch] = useState('')
+  const [assigneeDropdownOpen, setAssigneeDropdownOpen] = useState(false)
 
   // ═══════════════════════════════════════════
   // HELPERS
@@ -63,12 +65,9 @@ export default function App() {
       '分配': 'bg-purple-100 text-purple-700',
       '新增': 'bg-blue-100 text-blue-700',
       '逾期': 'bg-red-100 text-red-700',
-      '审核': 'bg-red-100 text-red-700',
     }
     return map[type] || 'bg-neutral-100 text-neutral-700'
   }
-
-
 
   function daysBetween(a, b) {
     return Math.round((new Date(b) - new Date(a)) / 86400000)
@@ -106,44 +105,44 @@ export default function App() {
     return (
       <div className="space-y-6">
         {/* Stat cards */}
-        <div className="grid grid-cols-4 gap-4">
-          <div className="bg-white rounded-lg border border-neutral-200 p-5">
-            <div className="text-sm text-neutral-500">团队</div>
-            <div className="text-3xl font-medium mt-1">{totalMembers}</div>
-            <div className="text-sm text-neutral-400 mt-1">{sections.length}个组 · {editorsCount}位编辑</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div onClick={() => setActiveView('people')} className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 cursor-pointer hover:border-neutral-300 hover:shadow-sm transition-all active:scale-[0.98]">
+            <div className="text-xs sm:text-sm text-neutral-500">团队</div>
+            <div className="text-2xl sm:text-3xl font-medium mt-1">{totalMembers}</div>
+            <div className="text-xs sm:text-sm text-neutral-400 mt-1">{sections.length}个组 · {editorsCount}位编辑</div>
           </div>
-          <div className="bg-white rounded-lg border border-neutral-200 p-5">
-            <div className="text-sm text-neutral-500">本月发稿</div>
-            <div className="text-3xl font-medium mt-1">{thisMonthArticles.length}</div>
-            <div className="text-sm text-neutral-400 mt-1">均分 {avgRating}</div>
+          <div onClick={() => setActiveView('articles')} className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 cursor-pointer hover:border-neutral-300 hover:shadow-sm transition-all active:scale-[0.98]">
+            <div className="text-xs sm:text-sm text-neutral-500">本月发稿</div>
+            <div className="text-2xl sm:text-3xl font-medium mt-1">{thisMonthArticles.length}</div>
+            <div className="text-xs sm:text-sm text-neutral-400 mt-1">均分 {avgRating}</div>
           </div>
-          <div className="bg-white rounded-lg border border-neutral-200 p-5">
-            <div className="text-sm text-neutral-500">待办任务</div>
-            <div className="text-3xl font-medium mt-1 text-amber-600">{pendingTasks}</div>
-            <div className="text-sm text-red-500 mt-1">{overdueTasks}项逾期</div>
+          <div onClick={() => setActiveView('tasks')} className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 cursor-pointer hover:border-neutral-300 hover:shadow-sm transition-all active:scale-[0.98]">
+            <div className="text-xs sm:text-sm text-neutral-500">待办任务</div>
+            <div className="text-2xl sm:text-3xl font-medium mt-1 text-amber-600">{pendingTasks}</div>
+            <div className="text-xs sm:text-sm text-red-500 mt-1">{overdueTasks}项逾期</div>
           </div>
-          <div className="bg-white rounded-lg border border-neutral-200 p-5">
-            <div className="text-sm text-neutral-500">本月完成</div>
-            <div className="text-3xl font-medium mt-1 text-green-600">{completedTasks}</div>
-            <div className="text-sm text-neutral-400 mt-1">任务完成</div>
+          <div onClick={() => setActiveView('tasks')} className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 cursor-pointer hover:border-neutral-300 hover:shadow-sm transition-all active:scale-[0.98]">
+            <div className="text-xs sm:text-sm text-neutral-500">本月完成</div>
+            <div className="text-2xl sm:text-3xl font-medium mt-1 text-green-600">{completedTasks}</div>
+            <div className="text-xs sm:text-sm text-neutral-400 mt-1">任务完成</div>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Section performance table */}
-          <div className="col-span-2 bg-white rounded-lg border border-neutral-200">
+          <div className="lg:col-span-2 bg-white rounded-lg border border-neutral-200 overflow-x-auto">
             <div className="px-5 py-3 border-b border-neutral-200 flex justify-between items-center">
               <span className="font-medium">各组表现</span>
               <span className="text-sm text-neutral-400">本月</span>
             </div>
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[360px]">
               <thead>
                 <tr className="text-left text-neutral-500 border-b border-neutral-100">
-                  <th className="px-5 py-2 font-normal">组别</th>
-                  <th className="px-3 py-2 font-normal">人数</th>
-                  <th className="px-3 py-2 font-normal">发稿</th>
-                  <th className="px-3 py-2 font-normal">均分</th>
-                  <th className="px-3 py-2 font-normal">逾期</th>
+                  <th className="px-4 sm:px-5 py-2 font-normal">组别</th>
+                  <th className="px-2 sm:px-3 py-2 font-normal">人数</th>
+                  <th className="px-2 sm:px-3 py-2 font-normal">发稿</th>
+                  <th className="px-2 sm:px-3 py-2 font-normal">均分</th>
+                  <th className="px-2 sm:px-3 py-2 font-normal">逾期</th>
                 </tr>
               </thead>
               <tbody>
@@ -155,11 +154,11 @@ export default function App() {
                   const secOverdue = tasks.filter(t => t.section === sec && (t.status === 'todo' || t.status === 'inProgress') && t.dueDate < todayStr()).length
                   return (
                     <tr key={sec} className="border-b border-neutral-50">
-                      <td className="px-5 py-2.5">{sec}</td>
-                      <td className="px-3 py-2.5">{secMembers.length}</td>
-                      <td className="px-3 py-2.5">{secArticles.length}</td>
-                      <td className={`px-3 py-2.5 ${secAvg !== '-' ? ratingColor(parseFloat(secAvg)) : ''}`}>{secAvg}</td>
-                      <td className={`px-3 py-2.5 ${secOverdue > 0 ? 'text-red-600' : 'text-green-600'}`}>{secOverdue}</td>
+                      <td className="px-4 sm:px-5 py-2.5">{sec}</td>
+                      <td className="px-2 sm:px-3 py-2.5">{secMembers.length}</td>
+                      <td className="px-2 sm:px-3 py-2.5">{secArticles.length}</td>
+                      <td className={`px-2 sm:px-3 py-2.5 ${secAvg !== '-' ? ratingColor(parseFloat(secAvg)) : ''}`}>{secAvg}</td>
+                      <td className={`px-2 sm:px-3 py-2.5 ${secOverdue > 0 ? 'text-red-600' : 'text-green-600'}`}>{secOverdue}</td>
                     </tr>
                   )
                 })}
@@ -169,10 +168,10 @@ export default function App() {
 
           {/* Activity feed */}
           <div className="bg-white rounded-lg border border-neutral-200">
-            <div className="px-5 py-3 border-b border-neutral-200 font-medium">最近动态</div>
+            <div className="px-4 sm:px-5 py-3 border-b border-neutral-200 font-medium text-sm sm:text-base">最近动态</div>
             <div className="max-h-80 overflow-y-auto">
               {activityFeed.map(ev => (
-                <div key={ev.id} className="px-5 py-2.5 border-b border-neutral-50 text-sm">
+                <div key={ev.id} className="px-4 sm:px-5 py-2.5 border-b border-neutral-50 text-sm">
                   <div className="flex items-start gap-2">
                     <span className={`px-1.5 py-0.5 rounded text-xs whitespace-nowrap ${badgeStyle(ev.type)}`}>{ev.type}</span>
                     <span className="text-neutral-700 flex-1 break-words min-w-0">
@@ -275,12 +274,12 @@ export default function App() {
             <option value="overdue-asc">逾期数（低→高）</option>
           </select>
           <div className="flex-1" />
-          <button className="border border-neutral-300 rounded px-3 py-1.5 text-sm text-neutral-600 hover:bg-neutral-50">导出报告</button>
-          <button onClick={() => { setNewMember({ name: '', email: '', role: '记者', section: peopleSection }); setShowAddMember(true) }} className="bg-neutral-800 text-white rounded px-3 py-1.5 text-sm hover:bg-neutral-700 flex items-center gap-1"><Plus size={14} /> 添加成员</button>
+          <button className="border border-neutral-300 rounded px-3 py-1.5 text-sm text-neutral-600 hover:bg-neutral-50 hidden sm:inline-block">导出报告</button>
+          <button onClick={() => { setNewMember({ name: '', email: '', role: '记者', section: peopleSection }); setShowAddMember(true) }} className="bg-neutral-800 text-white rounded px-3 py-1.5 text-sm hover:bg-neutral-700 flex items-center gap-1"><Plus size={14} /> 添加</button>
         </div>
 
         {/* Section summary */}
-        <div className="bg-neutral-100 rounded-lg px-5 py-3 flex items-center gap-6 text-sm">
+        <div className="bg-neutral-100 rounded-lg px-4 sm:px-5 py-3 flex flex-wrap items-center gap-3 sm:gap-6 text-sm">
           <span className="font-medium">{peopleSection}</span>
           <span className="text-neutral-500">人数 {activeMembers.length}</span>
           <span className="text-neutral-500">编辑 {editor?.name || '-'}</span>
@@ -290,8 +289,8 @@ export default function App() {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-lg border border-neutral-200">
-          <table className="w-full text-sm">
+        <div className="bg-white rounded-lg border border-neutral-200 overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
             <thead>
               <tr className="text-left text-neutral-500 border-b border-neutral-200">
                 <th className="px-5 py-3 font-normal">姓名</th>
@@ -341,7 +340,7 @@ export default function App() {
         {/* Add member modal */}
         {showAddMember && (
           <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={() => setShowAddMember(false)}>
-            <div className="bg-white rounded-lg p-6 w-96 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-lg p-6 w-[calc(100%-2rem)] sm:w-96 space-y-4" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center"><span className="font-medium">添加成员</span><button onClick={() => setShowAddMember(false)}><X size={16} /></button></div>
               <input value={newMember.name} onChange={e => setNewMember({ ...newMember, name: e.target.value })} placeholder="姓名" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
               <input value={newMember.email} onChange={e => setNewMember({ ...newMember, email: e.target.value })} placeholder="邮箱" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
@@ -359,7 +358,7 @@ export default function App() {
         {/* Remove confirmation */}
         {confirmRemove && (
           <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={() => setConfirmRemove(null)}>
-            <div className="bg-white rounded-lg p-6 w-80 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-lg p-6 w-[calc(100%-2rem)] sm:w-80 space-y-4" onClick={e => e.stopPropagation()}>
               <p className="text-sm">确认移除 <strong>{getMemberName(confirmRemove)}</strong>？稿件归属将保留。</p>
               <div className="flex gap-3">
                 <button onClick={() => setConfirmRemove(null)} className="flex-1 border border-neutral-300 rounded px-3 py-2 text-sm">取消</button>
@@ -438,9 +437,9 @@ export default function App() {
     return (
       <div className="space-y-4">
         {/* URL input */}
-        <div className="bg-white rounded-lg border border-neutral-200 p-5 space-y-3">
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-3">
           <div className="flex gap-2">
-            <input value={urlInput} onChange={e => setUrlInput(e.target.value)} placeholder="粘贴文章URL..." className="flex-1 border border-neutral-300 rounded px-3 py-2 text-sm" />
+            <input value={urlInput} onChange={e => setUrlInput(e.target.value)} placeholder="粘贴文章URL..." className="flex-1 min-w-0 border border-neutral-300 rounded px-3 py-2 text-sm" />
             <button onClick={handleExtract} disabled={extracting || !urlInput.trim()} className="bg-neutral-800 text-white rounded px-4 py-2 text-sm hover:bg-neutral-700 disabled:opacity-40">
               {extracting ? '提取中...' : '提取'}
             </button>
@@ -462,7 +461,7 @@ export default function App() {
 
           <div className="flex items-center gap-4 text-sm">
             <button onClick={() => setShowManualForm(!showManualForm)} className="text-neutral-500 hover:text-neutral-700">手动录入 →</button>
-            <span className="text-neutral-400">数据接口: 支持外部爬虫 POST 接入</span>
+            <button onClick={() => setActiveView('api')} className="text-blue-500 hover:text-blue-700">数据接口 →</button>
           </div>
 
           {/* Manual form */}
@@ -484,15 +483,11 @@ export default function App() {
         </div>
 
         {/* Filter bar */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select value={articleSectionFilter} onChange={e => { setArticleSectionFilter(e.target.value); setArticlePage(1) }} className="border border-neutral-300 rounded px-3 py-1.5 text-sm bg-white">
             <option>全部</option>
             {sections.map(s => <option key={s}>{s}</option>)}
           </select>
-        </div>
-
-        {/* Filter bar continued */}
-        <div className="flex items-center gap-3">
           <select value={articleRatingFilter} onChange={e => { setArticleRatingFilter(e.target.value); setArticlePage(1) }} className="border border-neutral-300 rounded px-3 py-1.5 text-sm bg-white">
             <option value="全部">全部评分</option>
             {[5,4,3,2,1].map(r => <option key={r} value={r}>{r}星</option>)}
@@ -504,18 +499,18 @@ export default function App() {
         {/* Article cards */}
         <div className="space-y-3">
           {displayed.map(article => (
-            <div key={article.id} className="bg-white rounded-lg border border-neutral-200 p-5">
-              <div className="flex justify-between items-start">
-                <div className="font-medium">{article.title}</div>
-                <div className="flex gap-0.5 ml-4 shrink-0">
+            <div key={article.id} className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5">
+              <div className="flex justify-between items-start gap-2">
+                <div className="font-medium text-sm sm:text-base min-w-0">{article.title}</div>
+                <div className="flex gap-0.5 shrink-0">
                   {[1,2,3,4,5].map(star => (
                     <button key={star} onClick={() => handleRate(article.id, star)} className="text-lg leading-none">
-                      <Star size={18} className={star <= (article.rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-neutral-300'} />
+                      <Star size={16} className={star <= (article.rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-neutral-300'} />
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-2 mt-2 text-sm text-neutral-500 flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2 mt-2 text-xs sm:text-sm text-neutral-500 flex-wrap">
                 <span>{article.authors.map(getMemberName).join('、')}</span>
                 <span>·</span>
                 <span>{article.section}</span>
@@ -523,7 +518,7 @@ export default function App() {
                 <span>·</span>
                 <span>{article.date}</span>
                 {article.url && (
-                  <a href={article.url} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs truncate max-w-60">{article.url}</a>
+                  <a href={article.url} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs truncate max-w-32 sm:max-w-60">{article.url}</a>
                 )}
               </div>
             </div>
@@ -582,15 +577,7 @@ export default function App() {
       e.preventDefault()
       setDragOverCol(null)
       if (!draggedTaskId) return
-      const task = tasks.find(t => t.id === draggedTaskId)
-      if (!task) return
-
-      if (task.status === targetStatus) { setDraggedTaskId(null); return }
-
-      setTasks(tasks.map(t => {
-        if (t.id !== draggedTaskId) return t
-        return { ...t, status: targetStatus, completedDate: targetStatus === 'done' ? todayStr() : t.completedDate }
-      }))
+      moveTask(draggedTaskId, targetStatus)
       setDraggedTaskId(null)
     }
 
@@ -615,10 +602,22 @@ export default function App() {
       return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
     }
 
+    function moveTask(taskId, targetStatus) {
+      const task = tasks.find(t => t.id === taskId)
+      if (!task || task.status === targetStatus) return
+      setTasks(tasks.map(t => {
+        if (t.id !== taskId) return t
+        return { ...t, status: targetStatus, completedDate: targetStatus === 'done' ? todayStr() : null }
+      }))
+    }
+
+    const statusOrder = ['todo', 'inProgress', 'done']
+    const statusLabels = { todo: '待办', inProgress: '进行中', done: '最近完成' }
+
     function renderColumn(title, columnTasks, statusKey) {
       return (
         <div
-          className={`flex-1 bg-neutral-100 rounded-lg p-3 min-h-64 transition-colors ${dragOverCol === statusKey ? 'bg-blue-50 ring-2 ring-blue-200' : ''}`}
+          className={`flex-1 bg-neutral-100 rounded-lg p-3 min-h-48 sm:min-h-64 transition-colors ${dragOverCol === statusKey ? 'bg-blue-50 ring-2 ring-blue-200' : ''}`}
           onDragOver={e => handleDragOver(e, statusKey)}
           onDragLeave={handleDragLeave}
           onDrop={e => handleDrop(e, statusKey)}
@@ -628,24 +627,36 @@ export default function App() {
             <span className="text-xs text-neutral-400 bg-white px-2 py-0.5 rounded-full">{columnTasks.length}</span>
           </div>
           <div className="space-y-2">
-            {columnTasks.map(task => (
-              <div
-                key={task.id}
-                draggable
-                onDragStart={e => handleDragStart(e, task.id)}
-                className={`bg-white rounded-lg border border-neutral-200 p-3 text-sm cursor-grab active:cursor-grabbing ${statusKey === 'done' ? 'opacity-60' : ''} ${draggedTaskId === task.id ? 'opacity-40' : ''}`}
-              >
-                <div className="font-medium">{task.title}</div>
-                <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-neutral-500 text-xs">{getMemberName(task.assigneeId)}</span>
-                  {statusKey === 'done' ? (
-                    <span className="text-xs text-neutral-400">完成 · {archiveCountdown(task.completedDate)}</span>
-                  ) : (
-                    <span className={`text-xs ${dueColor(task.dueDate)}`}>{task.dueDate}</span>
-                  )}
+            {columnTasks.map(task => {
+              const curIdx = statusOrder.indexOf(statusKey)
+              return (
+                <div
+                  key={task.id}
+                  draggable
+                  onDragStart={e => handleDragStart(e, task.id)}
+                  className={`bg-white rounded-lg border border-neutral-200 p-3 text-sm cursor-grab active:cursor-grabbing select-none ${statusKey === 'done' ? 'opacity-60' : ''} ${draggedTaskId === task.id ? 'opacity-40 scale-95' : ''} transition-all`}
+                >
+                  <div className="font-medium">{task.title}</div>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="text-neutral-500 text-xs">{getMemberName(task.assigneeId)}</span>
+                    {statusKey === 'done' ? (
+                      <span className="text-xs text-neutral-400">完成 · {archiveCountdown(task.completedDate)}</span>
+                    ) : (
+                      <span className={`text-xs ${dueColor(task.dueDate)}`}>{task.dueDate}</span>
+                    )}
+                  </div>
+                  {/* Mobile move buttons */}
+                  <div className="flex gap-1.5 mt-2 sm:hidden">
+                    {curIdx > 0 && (
+                      <button onClick={() => moveTask(task.id, statusOrder[curIdx - 1])} className="text-xs bg-neutral-100 text-neutral-600 px-2 py-1 rounded hover:bg-neutral-200">← {statusLabels[statusOrder[curIdx - 1]]}</button>
+                    )}
+                    {curIdx < statusOrder.length - 1 && (
+                      <button onClick={() => moveTask(task.id, statusOrder[curIdx + 1])} className="text-xs bg-neutral-100 text-neutral-600 px-2 py-1 rounded hover:bg-neutral-200">{statusLabels[statusOrder[curIdx + 1]]} →</button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       )
@@ -654,23 +665,23 @@ export default function App() {
     return (
       <div className="space-y-4">
         {/* Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select value={taskSection} onChange={e => setTaskSection(e.target.value)} className="border border-neutral-300 rounded px-3 py-1.5 text-sm bg-white">
             <option>全部</option>
             {sections.map(s => <option key={s}>{s}</option>)}
           </select>
-          <span className="text-sm text-neutral-400">已完成任务3天后自动归档</span>
+          <span className="text-sm text-neutral-400 hidden sm:inline">已完成任务3天后自动归档</span>
           <div className="flex-1" />
           <button onClick={() => setShowArchive(!showArchive)} className="text-sm text-neutral-500 hover:text-neutral-700 flex items-center gap-1">
-            <Archive size={14} /> 查看归档 ({archivedTasks.length})
+            <Archive size={14} /> 归档 ({archivedTasks.length})
           </button>
-          <button onClick={() => { setNewTask({ title: '', assigneeId: '', dueDate: '' }); setShowNewTask(true) }} className="bg-neutral-800 text-white rounded px-3 py-1.5 text-sm hover:bg-neutral-700 flex items-center gap-1">
-            <Plus size={14} /> 新建任务
+          <button onClick={() => { setNewTask({ title: '', assigneeId: '', dueDate: '' }); setAssigneeSearch(''); setAssigneeDropdownOpen(false); setShowNewTask(true) }} className="bg-neutral-800 text-white rounded px-3 py-1.5 text-sm hover:bg-neutral-700 flex items-center gap-1">
+            <Plus size={14} /> 新建
           </button>
         </div>
 
         {/* Kanban */}
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           {renderColumn('待办', todoTasks, 'todo')}
           {renderColumn('进行中', inProgressTasks, 'inProgress')}
           {renderColumn('最近完成', doneTasks, 'done')}
@@ -681,9 +692,9 @@ export default function App() {
           <div className="bg-white rounded-lg border border-neutral-200">
             <div className="px-5 py-3 border-b border-neutral-200 font-medium text-sm">归档任务</div>
             {archivedTasks.map(t => (
-              <div key={t.id} className="px-5 py-2.5 border-b border-neutral-50 text-sm flex justify-between opacity-60">
+              <div key={t.id} className="px-4 sm:px-5 py-2.5 border-b border-neutral-50 text-sm flex flex-col sm:flex-row sm:justify-between gap-1 opacity-60">
                 <span>{t.title}</span>
-                <span className="text-neutral-400">{getMemberName(t.assigneeId)} · 完成于 {t.completedDate}</span>
+                <span className="text-neutral-400 text-xs sm:text-sm">{getMemberName(t.assigneeId)} · 完成于 {t.completedDate}</span>
               </div>
             ))}
           </div>
@@ -692,20 +703,202 @@ export default function App() {
         {/* New task modal */}
         {showNewTask && (
           <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={() => setShowNewTask(false)}>
-            <div className="bg-white rounded-lg p-6 w-96 space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-lg p-6 w-[calc(100%-2rem)] sm:w-96 space-y-4" onClick={e => { e.stopPropagation(); setAssigneeDropdownOpen(false) }}>
               <div className="flex justify-between items-center"><span className="font-medium">新建任务</span><button onClick={() => setShowNewTask(false)}><X size={16} /></button></div>
               <input value={newTask.title} onChange={e => setNewTask({ ...newTask, title: e.target.value })} placeholder="任务标题" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
-              <select value={newTask.assigneeId} onChange={e => setNewTask({ ...newTask, assigneeId: e.target.value })} className="border border-neutral-300 rounded px-3 py-2 text-sm w-full bg-white">
-                <option value="">选择负责人</option>
-                {members.filter(m => !m.archived && m.role === '记者' && (taskSection === '全部' || m.section === taskSection)).map(m => (
-                  <option key={m.id} value={m.id}>{m.name} ({m.section})</option>
-                ))}
-              </select>
+              <div className="relative" onClick={e => e.stopPropagation()}>
+                <input
+                  value={assigneeSearch}
+                  onChange={e => { setAssigneeSearch(e.target.value); setAssigneeDropdownOpen(true); setNewTask({ ...newTask, assigneeId: '' }) }}
+                  onFocus={() => setAssigneeDropdownOpen(true)}
+                  placeholder="搜索负责人姓名..."
+                  className="border border-neutral-300 rounded px-3 py-2 text-sm w-full"
+                />
+                {assigneeDropdownOpen && (
+                  <div className="absolute z-10 left-0 right-0 top-full mt-1 bg-white border border-neutral-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    {members.filter(m => !m.archived && m.role === '记者' && (taskSection === '全部' || m.section === taskSection) && m.name.includes(assigneeSearch)).length === 0 ? (
+                      <div className="px-3 py-2 text-sm text-neutral-400">无匹配结果</div>
+                    ) : (
+                      members.filter(m => !m.archived && m.role === '记者' && (taskSection === '全部' || m.section === taskSection) && m.name.includes(assigneeSearch)).map(m => (
+                        <button key={m.id} onClick={() => { setNewTask({ ...newTask, assigneeId: m.id }); setAssigneeSearch(m.name); setAssigneeDropdownOpen(false) }} className="block w-full text-left px-3 py-2 text-sm hover:bg-neutral-50">
+                          {m.name} <span className="text-neutral-400">({m.section})</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
               <input type="date" value={newTask.dueDate} onChange={e => setNewTask({ ...newTask, dueDate: e.target.value })} className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
               <button onClick={handleNewTask} className="bg-neutral-800 text-white rounded px-4 py-2 text-sm w-full hover:bg-neutral-700">创建任务</button>
             </div>
           </div>
         )}
+      </div>
+    )
+  }
+
+  // ═══════════════════════════════════════════
+  // VIEW 5: 数据接口 (API)
+  // ═══════════════════════════════════════════
+
+  function renderAPI() {
+    const scrapers = [
+      { name: 'RSS 订阅源', desc: '通过RSS源自动拉取文章，支持Atom/RSS 2.0', endpoint: 'POST /api/v1/ingest/rss', status: '已启用', statusColor: 'bg-green-100 text-green-700' },
+      { name: '网页爬虫', desc: '提交URL，后端自动提取标题、正文、作者等元数据', endpoint: 'POST /api/v1/ingest/scrape', status: '已启用', statusColor: 'bg-green-100 text-green-700' },
+      { name: '微信公众号', desc: '对接微信公众号API，自动同步发布的文章', endpoint: 'POST /api/v1/ingest/wechat', status: '未配置', statusColor: 'bg-amber-100 text-amber-700' },
+      { name: '自定义 Webhook', desc: '第三方系统通过Webhook推送文章数据', endpoint: 'POST /api/v1/ingest/webhook', status: '已启用', statusColor: 'bg-green-100 text-green-700' },
+    ]
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-medium">数据接口</h2>
+            <p className="text-sm text-neutral-500 mt-1">配置外部数据源，自动导入文章到编辑部系统</p>
+          </div>
+          <button onClick={() => setActiveView('articles')} className="text-sm text-neutral-500 hover:text-neutral-700">← 返回稿件</button>
+        </div>
+
+        {/* API Key */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-3">
+          <div className="font-medium text-sm">认证密钥</div>
+          <div className="flex gap-2">
+            <code className="flex-1 min-w-0 bg-neutral-100 rounded px-3 py-2 text-sm font-mono truncate">pk_live_demo_a8f3e2d1c4b5••••••••</code>
+            <button className="border border-neutral-300 rounded px-3 py-2 text-sm hover:bg-neutral-50 shrink-0">复制</button>
+          </div>
+          <p className="text-xs text-neutral-400">所有API请求需在Header中携带 <code className="bg-neutral-100 px-1 rounded">Authorization: Bearer {'<API_KEY>'}</code></p>
+        </div>
+
+        {/* Scraper list */}
+        <div className="space-y-3">
+          {scrapers.map((s, i) => (
+            <div key={i} className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-sm">{s.name}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${s.statusColor}`}>{s.status}</span>
+                  </div>
+                  <p className="text-sm text-neutral-500 mt-1">{s.desc}</p>
+                </div>
+                <code className="text-xs bg-neutral-100 px-2 py-1 rounded font-mono whitespace-nowrap shrink-0">{s.endpoint}</code>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Request format */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-3">
+          <div className="font-medium text-sm">请求格式示例</div>
+          <pre className="bg-neutral-900 text-neutral-100 rounded-lg p-4 text-xs sm:text-sm overflow-x-auto">{`curl -X POST https://api.pressroom.demo/v1/ingest/scrape \\
+  -H "Authorization: Bearer pk_live_demo_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "url": "https://example.com/article",
+    "section": "时政组",
+    "auto_assign": true
+  }'`}</pre>
+        </div>
+
+        {/* Response format */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-3">
+          <div className="font-medium text-sm">返回格式</div>
+          <pre className="bg-neutral-900 text-neutral-100 rounded-lg p-4 text-xs sm:text-sm overflow-x-auto">{`{
+  "status": "ok",
+  "article": {
+    "id": "a13",
+    "title": "提取到的标题",
+    "authors": ["m07"],
+    "section": "时政组",
+    "topics": ["自动识别的标签"],
+    "date": "2026-04-01",
+    "url": "https://example.com/article"
+  }
+}`}</pre>
+        </div>
+
+        {/* Webhook format */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-3">
+          <div className="font-medium text-sm">Webhook 推送格式</div>
+          <p className="text-sm text-neutral-500">第三方系统可直接推送结构化数据，无需爬取：</p>
+          <pre className="bg-neutral-900 text-neutral-100 rounded-lg p-4 text-xs sm:text-sm overflow-x-auto">{`POST /api/v1/ingest/webhook
+{
+  "title": "文章标题",
+  "author_name": "作者姓名",
+  "section": "时政组",
+  "topics": ["标签1", "标签2"],
+  "content_url": "https://...",
+  "published_at": "2026-04-01"
+}`}</pre>
+        </div>
+      </div>
+    )
+  }
+
+  // ═══════════════════════════════════════════
+  // VIEW 6: 账户 (Admin)
+  // ═══════════════════════════════════════════
+
+  function renderAdmin() {
+    return (
+      <div className="space-y-6 max-w-lg">
+        <h2 className="text-lg font-medium">账户设置</h2>
+
+        {/* Profile */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-neutral-200 rounded-full flex items-center justify-center text-2xl text-neutral-600">陈</div>
+            <div>
+              <div className="font-medium text-lg">陈明华</div>
+              <div className="text-sm text-neutral-500">管理员</div>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs text-neutral-500">邮箱</label>
+              <input defaultValue="chen.minghua@pressroom.demo" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full mt-1" />
+            </div>
+            <div>
+              <label className="text-xs text-neutral-500">手机</label>
+              <input defaultValue="+65 9123 4567" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full mt-1" />
+            </div>
+          </div>
+        </div>
+
+        {/* Password */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-4">
+          <div className="font-medium text-sm">修改密码</div>
+          <div className="space-y-3">
+            <input type="password" placeholder="当前密码" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
+            <input type="password" placeholder="新密码" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
+            <input type="password" placeholder="确认新密码" className="border border-neutral-300 rounded px-3 py-2 text-sm w-full" />
+          </div>
+          <button className="bg-neutral-800 text-white rounded px-4 py-2 text-sm hover:bg-neutral-700">更新密码</button>
+        </div>
+
+        {/* Sessions */}
+        <div className="bg-white rounded-lg border border-neutral-200 p-4 sm:p-5 space-y-3">
+          <div className="font-medium text-sm">登录设备</div>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between items-center py-2 border-b border-neutral-50">
+              <div>
+                <div className="text-neutral-700">Chrome · macOS</div>
+                <div className="text-xs text-neutral-400">新加坡 · 当前设备</div>
+              </div>
+              <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded">在线</span>
+            </div>
+            <div className="flex justify-between items-center py-2 border-b border-neutral-50">
+              <div>
+                <div className="text-neutral-700">Safari · iPhone</div>
+                <div className="text-xs text-neutral-400">新加坡 · 2小时前</div>
+              </div>
+              <button className="text-xs text-red-500 hover:text-red-700">登出</button>
+            </div>
+          </div>
+        </div>
+
+        {/* Logout */}
+        <button className="w-full py-2.5 text-sm text-red-600 hover:text-red-700 bg-white rounded-lg border border-neutral-200 hover:border-red-200">退出登录</button>
       </div>
     )
   }
@@ -724,33 +917,35 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f5f5f5]">
       {/* Nav bar */}
-      <div className="bg-white border-b border-neutral-200 px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <span className="text-lg font-medium">编辑部</span>
+      <div className="bg-white border-b border-neutral-200 px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto min-w-0">
+          <span className="text-lg font-medium shrink-0">编辑部</span>
           <div className="flex gap-1">
             {tabs.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveView(tab.key)}
-                className={`px-4 py-1.5 rounded text-sm transition-colors ${activeView === tab.key ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-500 hover:text-neutral-700'}`}
+                className={`px-3 sm:px-4 py-1.5 rounded text-sm transition-colors whitespace-nowrap ${(activeView === tab.key || (tab.key === 'articles' && activeView === 'api')) ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-500 hover:text-neutral-700'}`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-neutral-500">管理员</span>
-          <div className="w-8 h-8 bg-neutral-200 rounded-full flex items-center justify-center text-sm text-neutral-600">陈</div>
-        </div>
+        <button onClick={() => setActiveView('admin')} className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 hover:opacity-80 transition-opacity">
+          <span className="text-sm text-neutral-500 hidden sm:inline">管理员</span>
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${activeView === 'admin' ? 'bg-neutral-800 text-white' : 'bg-neutral-200 text-neutral-600'}`}>陈</div>
+        </button>
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6">
         {activeView === 'overview' && renderOverview()}
         {activeView === 'people' && renderPeople()}
         {activeView === 'articles' && renderArticles()}
         {activeView === 'tasks' && renderTasks()}
+        {activeView === 'api' && renderAPI()}
+        {activeView === 'admin' && renderAdmin()}
       </div>
     </div>
   )
